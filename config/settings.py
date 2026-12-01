@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -128,3 +129,72 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Media files
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+JAZZMIN_SETTINGS = {
+    # Branding
+    "site_title": "Student Portal Admin",
+    "site_header": "Student Management System",
+    "site_brand": "SMS Portal",
+    "welcome_sign": "Welcome to SMS administration",
+    "copyright": "Student Management System",
+
+    # Search box
+    "search_model": ["students.Student", "courses.Course"],
+
+    # Top navigation
+    "topmenu_links": [
+        {"name": "Dashboard", "url": "admin:index",
+         "permissions": ["auth.view_user"]},
+        {"model": "students.Student"},
+        {"model": "courses.Course"},
+        {"app": "departments"},
+    ],
+
+    # User menu
+    "usermenu_links": [
+        {"model": "auth.user"},
+    ],
+
+    # Sidebar
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "order_with_respect_to": [
+        "departments",
+        "students",
+        "courses",
+        "courses.course",
+        "courses.enrollment",
+        "auth",
+    ],
+
+    # Icons
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "departments.Department": "fas fa-building",
+        "students.Student": "fas fa-user-graduate",
+        "courses.Course": "fas fa-book",
+        "courses.Enrollment": "fas fa-clipboard-list",
+    },
+
+    "default_icon_parents": "fas fa-chevron-circle-right",
+    "default_icon_children": "fas fa-circle",
+
+    # Form layout
+    "changeform_format": "horizontal_tabs",
+    "related_modal_active": False,
+    "show_ui_builder": False,
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "cosmo",
+    "navbar": "navbar-dark navbar-info",
+    "sidebar": "sidebar-dark-info",
+    "brand_colour": "navbar-info",
+    "accent": "accent-info",
+    "navbar_small_text": False,
+    "body_small_text": False,
+    "sidebar_nav_small_text": False,
+    "actions_sticky_top": False,
+}
