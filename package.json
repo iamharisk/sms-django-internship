@@ -1,0 +1,28 @@
+{
+  "name": "sms_project",
+  "version": "1.0.0",
+  "description": "This is a Student Management System built using\r Python and Django.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css",
+    "watch:css": "npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css --watch"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iamharisk/sms-django-internship.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/iamharisk/sms-django-internship/issues"
+  },
+  "homepage": "https://github.com/iamharisk/sms-django-internship#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -16,13 +16,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from students.views import template_test
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-
-     path("departments/", include("departments.urls")),
+    path("departments/", include("departments.urls")),
     path("students/", include("students.urls")),
     path("courses/", include("courses.urls")),
-    path("template-test/", template_test, name="template_test"),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
