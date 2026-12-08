@@ -1,0 +1,32 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Student Management System{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="min-h-screen bg-gray-100">
+
+    {% include "includes/navbar.html" %}
+
+    <div class="flex min-h-screen">
+
+        {% include "includes/sidebar.html" %}
+
+        <main class="flex-1 p-6">
+            {% block content %}
+            {% endblock %}
+        </main>
+
+    </div>
+
+    {% include "includes/footer.html" %}
+
+</body>
+</html>
