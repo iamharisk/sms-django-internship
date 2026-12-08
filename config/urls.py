@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from students.views import template_test
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -23,4 +24,5 @@ urlpatterns = [
      path("departments/", include("departments.urls")),
     path("students/", include("students.urls")),
     path("courses/", include("courses.urls")),
+    path("template-test/", template_test, name="template_test"),
 ]
