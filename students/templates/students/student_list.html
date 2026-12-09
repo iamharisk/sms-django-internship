@@ -19,51 +19,47 @@
         </div>
     </div>
 
-    <!-- Search and department filter -->
-    <form method="GET"
-          action="{% url 'students:list' %}"
-          class="mb-6 flex flex-wrap gap-3">
+   
+<!-- Search and filters -->
+<form method="GET"
+      action="{% url 'students:list' %}"
+      class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-4">
 
-        <input
-            type="text"
-            name="q"
-            value="{{ request.GET.q }}"
-            placeholder="Search name, email, or roll number..."
-            class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-2"
-        >
+    <div>
+        {{ form.q }}
+        {% for error in form.q.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+        {% endfor %}
+    </div>
 
-        <select
-            name="department"
-            class="rounded-lg border border-gray-300 px-4 py-2"
-        >
-            <option value="">All departments</option>
+    <div>
+        {{ form.department }}
+        {% for error in form.department.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+        {% endfor %}
+    </div>
 
-            {% for department in departments %}
-                <option
-                    value="{{ department.id }}"
-                    {% if request.GET.department == department.id|stringformat:"s" %}
-                        selected
-                    {% endif %}
-                >
-                    {{ department.name }}
-                </option>
-            {% endfor %}
-        </select>
+    <div>
+        {{ form.status }}
+        {% for error in form.status.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ error }}</p>
+        {% endfor %}
+    </div>
 
-        <button
-            type="submit"
-            class="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
-        >
+    <div class="flex gap-2">
+        <button type="submit"
+                class="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700">
             Search
         </button>
 
-        <a
-            href="{% url 'students:list' %}"
-            class="rounded-lg border border-gray-300 px-5 py-2 text-gray-700 hover:bg-gray-100"
-        >
+        <a href="{% url 'students:list' %}"
+           class="rounded-lg border border-gray-300 px-5 py-2 text-gray-700 hover:bg-gray-100">
             Clear
         </a>
-    </form>
+    </div>
+
+</form>
+
 
     <!-- Student table -->
     <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">

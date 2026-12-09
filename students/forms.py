@@ -1,7 +1,7 @@
 
 from django import forms
 from .models import Student
-
+from departments.models import Department
 
 class StudentForm(forms.ModelForm):
 
@@ -57,3 +57,47 @@ class StudentForm(forms.ModelForm):
                 "class": "h-4 w-4 rounded",
             }),
         }
+
+
+
+class StudentSearchForm(forms.Form):
+
+    STATUS_CHOICES = [
+        ("", "All statuses"),
+        ("active", "Active"),
+        ("inactive", "Inactive"),
+    ]
+
+    INPUT = (
+        "w-full rounded-lg border border-gray-300 px-4 py-2"
+    )
+
+    q = forms.CharField(
+        required=False,
+        max_length=100,
+        label="Search",
+        widget=forms.TextInput(attrs={
+            "class": INPUT,
+            "placeholder": "Name, email or roll number",
+        }),
+    )
+
+    department = forms.ModelChoiceField(
+        queryset=Department.objects.order_by("name"),
+        required=False,
+        empty_label="All departments",
+        widget=forms.Select(attrs={
+            "class": INPUT,
+        }),
+    )
+
+    status = forms.ChoiceField(
+        choices=STATUS_CHOICES,
+        required=False,
+        widget=forms.Select(attrs={
+            "class": INPUT,
+        }),
+    )
+
+    def clean_q(self):
+        return self.cleaned_data["q"].strip()

@@ -6,46 +6,66 @@ from departments.models import Department
 
 from django.shortcuts import redirect
 from django.contrib import messages
-from .forms import StudentForm
+from .forms import StudentForm, StudentSearchForm
+
 
 
 def student_list(request):
-    # Get search and department filter values from the URL
-    q = request.GET.get("q", "").strip()
-    department_id = request.GET.get("department", "").strip()
 
-    # Fetch students with their department in one optimized query
+    # Create the search form using GET parameters
+    form = StudentSearchForm(request.GET or None)
+
+    # Start with all students
     students = Student.objects.select_related("department")
 
-    # Search by name, email, or roll number
-    if q:
-        students = students.filter(
-            Q(full_name__icontains=q) |
-            Q(email__icontains=q) |
-            Q(roll_number__icontains=q)
-        )
+    # Apply filters only when the form is valid
+    if form.is_valid():
 
-    # Filter by department
-    if department_id:
-        students = students.filter(department_id=department_id)
+        # Search by name, email, or roll number
+        q = form.cleaned_data.get("q")
+
+        if q:
+            students = students.filter(
+                Q(full_name__icontains=q) |
+                Q(email__icontains=q) |
+                Q(roll_number__icontains=q)
+            )
+
+        # Filter by department
+        department = form.cleaned_data.get("department")
+
+        if department:
+            students = students.filter(
+                department=department
+            )
+
+        # Filter by active/inactive status
+        status = form.cleaned_data.get("status")
+
+        if status == "active":
+            students = students.filter(is_active=True)
+
+        elif status == "inactive":
+            students = students.filter(is_active=False)
 
     # Explicit ordering
-    students = students.order_by("full_name", "roll_number")
+    students = students.order_by("full_name")
 
-    # Count students matching the current filters
+    # Count students matching current filters
     total_students = students.count()
-
-    # Get departments for the dropdown
-    departments = Department.objects.order_by("name")
 
     context = {
         "students": students,
         "total_students": total_students,
-        "departments": departments,
-        "form": None,  # We'll connect the search form in Task 8
+        "form": form,
     }
 
-    return render(request, "students/student_list.html", context)
+    return render(
+        request,
+        "students/student_list.html",
+        context
+    )
+
 
 def student_detail(request, pk):
     student = get_object_or_404(

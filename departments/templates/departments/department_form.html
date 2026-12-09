@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock title %}
+
+{% block content %}
+
+<div class="mx-auto max-w-3xl px-4 py-8">
+
+    <h1 class="mb-6 text-3xl font-bold text-gray-800">
+        {{ page_title }}
+    </h1>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+
+        <form method="POST" novalidate class="space-y-5">
+
+            {% csrf_token %}
+
+            <!-- Department Name -->
+            <div>
+                <label for="name" class="mb-2 block font-medium text-gray-700">
+                    Department Name *
+                </label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ values.name }}"
+                    maxlength="100"
+                    class="w-full rounded-lg border px-4 py-2
+                    {% if errors.name %}border-red-500{% else %}border-gray-300{% endif %}"
+                >
+
+                {% if errors.name %}
+                    <p class="mt-1 text-sm text-red-600">
+                        {{ errors.name }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Department Code -->
+            <div>
+                <label for="code" class="mb-2 block font-medium text-gray-700">
+                    Department Code *
+                </label>
+
+                <input
+                    type="text"
+                    id="code"
+                    name="code"
+                    value="{{ values.code }}"
+                    maxlength="20"
+                    class="w-full rounded-lg border px-4 py-2
+                    {% if errors.code %}border-red-500{% else %}border-gray-300{% endif %}"
+                >
+
+                {% if errors.code %}
+                    <p class="mt-1 text-sm text-red-600">
+                        {{ errors.code }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="mb-2 block font-medium text-gray-700">
+                    Description
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    class="w-full rounded-lg border border-gray-300 px-4 py-2"
+                >{{ values.description }}</textarea>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex flex-wrap gap-3 border-t border-gray-200 pt-5">
+
+                <button
+                    type="submit"
+                    class="rounded-lg bg-blue-600 px-6 py-2 text-white hover:bg-blue-700"
+                >
+                    Save Department
+                </button>
+
+                <a
+                    href="{% url 'departments:list' %}"
+                    class="rounded-lg border border-gray-300 px-6 py-2 text-gray-700 hover:bg-gray-100"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock content %}
