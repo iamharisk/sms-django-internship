@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ student.full_name }} - Student Details{% endblock title %}
+
+{% block content %}
+
+<div class="mx-auto max-w-6xl px-4 py-8">
+
+    <!-- Header -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">
+                Student Details
+            </h1>
+            <p class="mt-2 text-gray-600">
+                View complete student information.
+            </p>
+        </div>
+
+        <div class="flex gap-3">
+            <a
+                href="{% url 'students:list' %}"
+                class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100"
+            >
+                Back to List
+            </a>
+
+            {% url 'students:update' student.pk as update_url %}
+
+{% if update_url %}
+    <a
+        href="{{ update_url }}"
+        class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+    >
+        Edit Student
+    </a>
+{% endif %}
+        </div>
+    </div>
+
+    <!-- Student profile -->
+    <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
+
+        <div class="flex flex-wrap items-center gap-5">
+
+            {% if student.profile_image %}
+                <img
+                    src="{{ student.profile_image.url }}"
+                    alt="{{ student.full_name }}"
+                    class="h-24 w-24 rounded-full object-cover"
+                >
+            {% else %}
+                <div class="flex h-24 w-24 items-center justify-center rounded-full bg-blue-100 text-3xl font-bold text-blue-700">
+                    {{ student.full_name|first|upper }}
+                </div>
+            {% endif %}
+
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">
+                    {{ student.full_name }}
+                </h2>
+
+                <p class="mt-1 text-gray-500">
+                    Roll Number: {{ student.roll_number }}
+                </p>
+
+                {% if student.is_active %}
+                    <span class="mt-2 inline-block rounded-full bg-green-100 px-3 py-1 text-sm text-green-700">
+                        Active
+                    </span>
+                {% else %}
+                    <span class="mt-2 inline-block rounded-full bg-red-100 px-3 py-1 text-sm text-red-700">
+                        Inactive
+                    </span>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Personal information -->
+    <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
+
+        <h2 class="mb-5 text-xl font-semibold text-gray-800">
+            Personal Information
+        </h2>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+
+            <div>
+                <p class="text-sm text-gray-500">Full Name</p>
+                <p class="mt-1 font-medium">{{ student.full_name }}</p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500">Email</p>
+                <p class="mt-1 font-medium">{{ student.email }}</p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500">Roll Number</p>
+                <p class="mt-1 font-medium">{{ student.roll_number }}</p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500">Date of Birth</p>
+                <p class="mt-1 font-medium">{{ student.date_of_birth }}</p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500">Phone</p>
+                <p class="mt-1 font-medium">
+                    {{ student.phone|default:"Not provided" }}
+                </p>
+            </div>
+
+            <div>
+                <p class="text-sm text-gray-500">Joined At</p>
+                <p class="mt-1 font-medium">{{ student.joined_at|date:"M d, Y" }}</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Department information -->
+    <div class="mb-6 rounded-xl border border-gray-200 bg-white p-6">
+
+        <h2 class="mb-5 text-xl font-semibold text-gray-800">
+            Department Information
+        </h2>
+
+        <p class="text-sm text-gray-500">Department Name</p>
+        <p class="mt-1 font-medium">{{ student.department.name }}</p>
+
+        <p class="mt-4 text-sm text-gray-500">Department Code</p>
+        <p class="mt-1 font-medium">{{ student.department.code }}</p>
+
+        <p class="mt-4 text-sm text-gray-500">Description</p>
+        <p class="mt-1 text-gray-700">
+            {{ student.department.description|default:"No description available." }}
+        </p>
+
+        <a
+            href="{% url 'students:list' %}?department={{ student.department.pk }}"
+            class="mt-4 inline-block text-blue-600 hover:underline"
+        >
+            View students in this department
+        </a>
+
+    </div>
+
+    <!-- Enrolled courses -->
+    <div class="rounded-xl border border-gray-200 bg-white p-6">
+
+        <h2 class="mb-5 text-xl font-semibold text-gray-800">
+            Enrolled Courses
+        </h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left text-sm">
+
+                <thead class="bg-gray-100 text-gray-700">
+                    <tr>
+                        <th class="px-4 py-3">Course Code</th>
+                        <th class="px-4 py-3">Course Title</th>
+                        <th class="px-4 py-3">Credit Hours</th>
+                        <th class="px-4 py-3">Enrollment Date</th>
+                        <th class="px-4 py-3">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-200">
+
+                    {% for enrollment in enrollments %}
+                        <tr>
+                            <td class="px-4 py-3">
+                                {{ enrollment.course.code }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                {{ enrollment.course.title }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                {{ enrollment.course.credit_hours }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                {{ enrollment.enrolled_at|date:"M d, Y" }}
+                            </td>
+
+                            <td class="px-4 py-3">
+                                {{ enrollment.get_status_display }}
+                            </td>
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                                This student has no enrolled courses yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock content %}

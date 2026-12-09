@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock title %}
+
+{% block content %}
+
+<div class="mx-auto max-w-7xl px-4 py-8">
+
+    <!-- Page heading -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">
+                Students
+            </h1>
+            <p class="mt-2 text-gray-600">
+                Total students: {{ total_students }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Search and department filter -->
+    <form method="GET"
+          action="{% url 'students:list' %}"
+          class="mb-6 flex flex-wrap gap-3">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ request.GET.q }}"
+            placeholder="Search name, email, or roll number..."
+            class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-2"
+        >
+
+        <select
+            name="department"
+            class="rounded-lg border border-gray-300 px-4 py-2"
+        >
+            <option value="">All departments</option>
+
+            {% for department in departments %}
+                <option
+                    value="{{ department.id }}"
+                    {% if request.GET.department == department.id|stringformat:"s" %}
+                        selected
+                    {% endif %}
+                >
+                    {{ department.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button
+            type="submit"
+            class="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+        >
+            Search
+        </button>
+
+        <a
+            href="{% url 'students:list' %}"
+            class="rounded-lg border border-gray-300 px-5 py-2 text-gray-700 hover:bg-gray-100"
+        >
+            Clear
+        </a>
+    </form>
+
+    <!-- Student table -->
+    <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+
+        <table class="w-full text-left text-sm">
+
+            <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                    <th class="px-4 py-3">Profile</th>
+                    <th class="px-4 py-3">Full Name</th>
+                    <th class="px-4 py-3">Email</th>
+                    <th class="px-4 py-3">Roll Number</th>
+                    <th class="px-4 py-3">Department</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Action</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-200">
+
+                {% for student in students %}
+                    <tr class="hover:bg-gray-50">
+
+                        <td class="px-4 py-3">
+                            {% if student.profile_image %}
+                                <img
+                                    src="{{ student.profile_image.url }}"
+                                    alt="{{ student.full_name }}"
+                                    class="h-10 w-10 rounded-full object-cover"
+                                >
+                            {% else %}
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
+                                    {{ student.full_name|first|upper }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-4 py-3 font-medium text-gray-800">
+                            {{ student.full_name }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ student.email }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ student.roll_number }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {{ student.department.name }}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            {% if student.is_active %}
+                                <span class="rounded-full bg-green-100 px-3 py-1 text-green-700">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="rounded-full bg-red-100 px-3 py-1 text-red-700">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="px-4 py-3">
+                            <a
+                                href="{% url 'students:detail' student.pk %}"
+                                class="rounded-lg bg-blue-600 px-3 py-2 text-white hover:bg-blue-700"
+                            >
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-4 py-10 text-center">
+                            <p class="text-lg font-semibold text-gray-700">
+                                No students found
+                            </p>
+                            <p class="mt-2 text-gray-500">
+                                Try changing your search or department filter.
+                            </p>
+                            <a
+                                href="{% url 'students:list' %}"
+                                class="mt-3 inline-block text-blue-600 underline"
+                            >
+                                Clear filters
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock content %}
