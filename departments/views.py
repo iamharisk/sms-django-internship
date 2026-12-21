@@ -7,6 +7,7 @@ from django.shortcuts import (
 from django.db.models import Count
 from django.contrib import messages
 from django.db.models.deletion import ProtectedError
+from django.core.paginator import Paginator
 
 from .models import Department
 from .forms import DepartmentForm
@@ -17,6 +18,10 @@ def department_list(request):
         student_count=Count("students", distinct=True),
         course_count=Count("courses", distinct=True),
     ).order_by("name")
+
+    # Pagination: 6 departments per page
+    paginator = Paginator(departments, 6)
+    departments = paginator.get_page(request.GET.get("page"))
 
     return render(
         request,

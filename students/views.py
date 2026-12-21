@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Q
+from django.core.paginator import Paginator
 
 from .models import Student
 from departments.models import Department
@@ -51,8 +52,18 @@ def student_list(request):
     # Explicit ordering
     students = students.order_by("full_name")
 
-    # Count students matching current filters
+   # Count students matching current filters
     total_students = students.count()
+
+    # Pagination: 6 students per page
+    paginator = Paginator(students, 6)
+    students = paginator.get_page(request.GET.get("page"))
+
+    context = {
+        "students": students,
+        "total_students": total_students,
+        "form": form,
+    }  
 
     context = {
         "students": students,
