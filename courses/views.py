@@ -4,11 +4,13 @@ from django.shortcuts import (
     get_object_or_404,
 )
 
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.contrib import messages
 
 from .models import Course, Enrollment
 from .forms import CourseForm, EnrollmentForm
+from departments.models import Department
+
 
 
 def course_list(request):
@@ -16,12 +18,67 @@ def course_list(request):
         "department"
     ).annotate(
         enrollment_count=Count("enrollments")
-    ).order_by("title")
+    )
+
+    # Search by course title or code
+    search_query = request.GET.get("q", "").strip()
+
+    if search_query:
+        courses = courses.filter(
+            Q(title__icontains=search_query) |
+            Q(code__icontains=search_query)
+        )
+
+    # Filter by department
+    department_id = request.GET.get("department", "")
+
+    if department_id.isdigit():
+        courses = courses.filter(department_id=int(department_id))
+    else:
+        department_id = ""
+
+    # Filter by credit hours
+    credit_hours = request.GET.get("credit_hours", "")
+
+    if credit_hours in ["1", "2", "3", "4", "5", "6"]:
+        courses = courses.filter(credit_hours=int(credit_hours))
+    else:
+        credit_hours = ""
+
+    # Sorting
+    sort_by = request.GET.get("sort", "title")
+
+    allowed_sorting = [
+        "title",
+        "-title",
+        "code",
+        "-code",
+        "credit_hours",
+        "-credit_hours",
+        "created_at",
+        "-created_at",
+    ]
+
+    if sort_by not in allowed_sorting:
+        sort_by = "title"
+
+    courses = courses.order_by(sort_by)
+
+    departments = Department.objects.order_by("name")
+
+    context = {
+        "courses": courses,
+        "departments": departments,
+        "search_query": search_query,
+        "selected_department": department_id,
+        "selected_credit_hours": credit_hours,
+        "selected_sort": sort_by,
+    }
 
     return render(
         request,
         "courses/course_list.html",
-        {"courses": courses},
+        context
     )
 
 
