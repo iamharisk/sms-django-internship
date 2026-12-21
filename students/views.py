@@ -156,3 +156,31 @@ def student_update(request, pk):
         "students/student_form.html",
         context
     )
+
+
+def student_delete(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+
+    # Count enrollments before deletion
+    enrollment_count = student.enrollments.count()
+
+    if request.method == "POST":
+        student.delete()
+
+        messages.success(
+            request,
+            "Student deleted successfully!"
+        )
+
+        return redirect("students:list")
+
+    context = {
+        "student": student,
+        "enrollment_count": enrollment_count,
+    }
+
+    return render(
+        request,
+        "students/student_confirm_delete.html",
+        context
+    )
