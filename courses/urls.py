@@ -25,4 +25,10 @@ urlpatterns = [
         views.course_delete,
         name="delete",
     ),
+
+     # Enrollment URLs
+    path("enrollments/", views.enrollment_list, name="enrollment_list"),
+    path("enrollments/create/", views.enrollment_create, name="enrollment_create"),
+    path("enrollments/<int:pk>/edit/", views.enrollment_update, name="enrollment_update"),
+    path("enrollments/<int:pk>/delete/", views.enrollment_delete, name="enrollment_delete"),
 ]

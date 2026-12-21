@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Enrollments{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8">
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Enrollments</h1>
+            <p class="mt-1 text-gray-600">Manage student course enrollments.</p>
+        </div>
+
+        <a href="{% url 'courses:enrollment_create' %}"
+           class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+            Add Enrollment
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-sm font-semibold">Student</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold">Course</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold">Status</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold">Enrolled At</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-200">
+                {% for enrollment in enrollments %}
+                <tr>
+                    <td class="px-6 py-4">{{ enrollment.student.full_name }}</td>
+                    <td class="px-6 py-4">
+                        {{ enrollment.course.code }} - {{ enrollment.course.title }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ enrollment.get_status_display }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {{ enrollment.enrolled_at|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-3">
+                            <a href="{% url 'courses:enrollment_update' enrollment.pk %}"
+                               class="text-blue-600 hover:underline">Edit</a>
+
+                            <a href="{% url 'courses:enrollment_delete' enrollment.pk %}"
+                               class="text-red-600 hover:underline">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                        No enrollments found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

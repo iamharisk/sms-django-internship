@@ -1,5 +1,6 @@
 from django import forms
-from .models import Course
+from students.models import Student
+from .models import Enrollment, Course
 
 
 INPUT_CLASS = (
@@ -72,3 +73,57 @@ class CourseForm(forms.ModelForm):
             )
 
         return credit_hours
+
+from django import forms
+from students.models import Student
+from .models import Enrollment, Course
+
+
+class EnrollmentForm(forms.ModelForm):
+    class Meta:
+        model = Enrollment
+        fields = ["student", "course", "status"]
+        widgets = {
+            "student": forms.Select(attrs={
+                "class": "w-full rounded-lg border border-gray-300 px-4 py-2"
+            }),
+            "course": forms.Select(attrs={
+                "class": "w-full rounded-lg border border-gray-300 px-4 py-2"
+            }),
+            "status": forms.Select(attrs={
+                "class": "w-full rounded-lg border border-gray-300 px-4 py-2"
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Only active students can be selected.
+        self.fields["student"].queryset = Student.objects.filter(
+            is_active=True
+        ).order_by("full_name")
+
+        self.fields["course"].queryset = Course.objects.select_related(
+            "department"
+        ).order_by("title")
+
+    def clean(self):
+        cleaned_data = super().clean()
+        student = cleaned_data.get("student")
+        course = cleaned_data.get("course")
+
+        if student and course:
+            existing = Enrollment.objects.filter(
+                student=student,
+                course=course
+            )
+
+            if self.instance.pk:
+                existing = existing.exclude(pk=self.instance.pk)
+
+            if existing.exists():
+                raise forms.ValidationError(
+                    "This student is already enrolled in this course."
+                )
+
+        return cleaned_data

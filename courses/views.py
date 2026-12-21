@@ -7,8 +7,8 @@ from django.shortcuts import (
 from django.db.models import Count
 from django.contrib import messages
 
-from .models import Course
-from .forms import CourseForm
+from .models import Course, Enrollment
+from .forms import CourseForm, EnrollmentForm
 
 
 def course_list(request):
@@ -132,4 +132,75 @@ def course_delete(request, pk):
         request,
         "courses/course_confirm_delete.html",
         {"course": course},
+    )
+
+def enrollment_list(request):
+    enrollments = Enrollment.objects.select_related(
+        "student", "course", "course__department"
+    ).order_by("-enrolled_at")
+
+    return render(
+        request,
+        "courses/enrollment_list.html",
+        {"enrollments": enrollments}
+    )
+
+
+def enrollment_create(request):
+    if request.method == "POST":
+        form = EnrollmentForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Enrollment created successfully!")
+            return redirect("courses:enrollment_list")
+    else:
+        form = EnrollmentForm()
+
+    return render(
+        request,
+        "courses/enrollment_form.html",
+        {"form": form, "page_title": "Create Enrollment"}
+    )
+
+
+def enrollment_update(request, pk):
+    enrollment = get_object_or_404(Enrollment, pk=pk)
+
+    if request.method == "POST":
+        form = EnrollmentForm(request.POST, instance=enrollment)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Enrollment updated successfully!")
+            return redirect("courses:enrollment_list")
+    else:
+        form = EnrollmentForm(instance=enrollment)
+
+    return render(
+        request,
+        "courses/enrollment_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Enrollment",
+            "enrollment": enrollment,
+        }
+    )
+
+
+def enrollment_delete(request, pk):
+    enrollment = get_object_or_404(
+        Enrollment.objects.select_related("student", "course"),
+        pk=pk
+    )
+
+    if request.method == "POST":
+        enrollment.delete()
+        messages.success(request, "Enrollment deleted successfully!")
+        return redirect("courses:enrollment_list")
+
+    return render(
+        request,
+        "courses/enrollment_confirm_delete.html",
+        {"enrollment": enrollment}
     )
