@@ -244,6 +244,44 @@
 
     </div>
 
+    </div>
+
+    <!-- Pagination -->
+    {% if courses.has_other_pages %}
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+
+        <p class="text-sm text-gray-600">
+            Page {{ courses.number }} of {{ courses.paginator.num_pages }}
+        </p>
+
+        <div class="flex gap-2">
+
+            {% if courses.has_previous %}
+                <a href="?q={{ search_query|urlencode }}&department={{ selected_department }}&credit_hours={{ selected_credit_hours }}&sort={{ selected_sort }}&page={{ courses.previous_page_number }}"
+                   class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100">
+                    Previous
+                </a>
+            {% else %}
+                <span class="rounded-lg border border-gray-200 px-4 py-2 text-gray-400">
+                    Previous
+                </span>
+            {% endif %}
+
+            {% if courses.has_next %}
+                <a href="?q={{ search_query|urlencode }}&department={{ selected_department }}&credit_hours={{ selected_credit_hours }}&sort={{ selected_sort }}&page={{ courses.next_page_number }}"
+                   class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+                    Next
+                </a>
+            {% else %}
+                <span class="rounded-lg border border-gray-200 px-4 py-2 text-gray-400">
+                    Next
+                </span>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endif %}
+
 </div>
 
 {% endblock content %}

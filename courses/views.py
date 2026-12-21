@@ -6,6 +6,7 @@ from django.shortcuts import (
 
 from django.db.models import Count, Q
 from django.contrib import messages
+from django.core.paginator import Paginator
 
 from .models import Course, Enrollment
 from .forms import CourseForm, EnrollmentForm
@@ -62,10 +63,14 @@ def course_list(request):
     if sort_by not in allowed_sorting:
         sort_by = "title"
 
+    # Apply sorting
     courses = courses.order_by(sort_by)
 
-    departments = Department.objects.order_by("name")
+    # Pagination: 6 courses per page
+    paginator = Paginator(courses, 6)
+    courses = paginator.get_page(request.GET.get("page"))
 
+    departments = Department.objects.order_by("name")
     context = {
         "courses": courses,
         "departments": departments,
