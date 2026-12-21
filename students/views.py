@@ -1,197 +1,169 @@
-from django.shortcuts import render, get_object_or_404
+
+from django.views.generic import (
+    ListView,
+    DetailView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
+
+from django.urls import reverse_lazy, reverse
 from django.db.models import Q
-from django.core.paginator import Paginator
+from django.contrib import messages
 
 from .models import Student
-from departments.models import Department
-
-from django.shortcuts import redirect
-from django.contrib import messages
 from .forms import StudentForm, StudentSearchForm
 
 
+# 1. Student List View
+class StudentListView(ListView):
+    model = Student
+    template_name = "students/student_list.html"
+    context_object_name = "students"
+    paginate_by = 6
 
-def student_list(request):
+    def get_queryset(self):
+        form = StudentSearchForm(self.request.GET or None)
 
-    # Create the search form using GET parameters
-    form = StudentSearchForm(request.GET or None)
-
-    # Start with all students
-    students = Student.objects.select_related("department")
-
-    # Apply filters only when the form is valid
-    if form.is_valid():
-
-        # Search by name, email, or roll number
-        q = form.cleaned_data.get("q")
-
-        if q:
-            students = students.filter(
-                Q(full_name__icontains=q) |
-                Q(email__icontains=q) |
-                Q(roll_number__icontains=q)
-            )
-
-        # Filter by department
-        department = form.cleaned_data.get("department")
-
-        if department:
-            students = students.filter(
-                department=department
-            )
-
-        # Filter by active/inactive status
-        status = form.cleaned_data.get("status")
-
-        if status == "active":
-            students = students.filter(is_active=True)
-
-        elif status == "inactive":
-            students = students.filter(is_active=False)
-
-    # Explicit ordering
-    students = students.order_by("full_name")
-
-   # Count students matching current filters
-    total_students = students.count()
-
-    # Pagination: 6 students per page
-    paginator = Paginator(students, 6)
-    students = paginator.get_page(request.GET.get("page"))
-
-    context = {
-        "students": students,
-        "total_students": total_students,
-        "form": form,
-    }  
-
-    context = {
-        "students": students,
-        "total_students": total_students,
-        "form": form,
-    }
-
-    return render(
-        request,
-        "students/student_list.html",
-        context
-    )
-
-
-def student_detail(request, pk):
-    student = get_object_or_404(
-        Student.objects.select_related("department"),
-        pk=pk
-    )
-
-    enrollments = student.enrollments.select_related(
-        "course"
-    ).order_by("course__title")
-
-    context = {
-        "student": student,
-        "enrollments": enrollments,
-    }
-
-    return render(
-        request,
-        "students/student_detail.html",
-        context
-    )
-
-def student_create(request):
-    if request.method == "POST":
-        form = StudentForm(
-            request.POST,
-            request.FILES
+        students = Student.objects.select_related(
+            "department"
         )
 
         if form.is_valid():
-            form.save()
 
-            messages.success(
-                request,
-                "Student created successfully!"
-            )
+            q = form.cleaned_data.get("q")
 
-            return redirect("students:list")
+            if q:
+                students = students.filter(
+                    Q(full_name__icontains=q) |
+                    Q(email__icontains=q) |
+                    Q(roll_number__icontains=q)
+                )
 
-    else:
-        form = StudentForm()
+            department = form.cleaned_data.get("department")
 
-    context = {
-        "form": form,
-        "page_title": "Add Student",
-    }
+            if department:
+                students = students.filter(
+                    department=department
+                )
 
-    return render(
-        request,
-        "students/student_form.html",
-        context
-    )
+            status = form.cleaned_data.get("status")
 
-def student_update(request, pk):
-    student = get_object_or_404(Student, pk=pk)
+            if status == "active":
+                students = students.filter(is_active=True)
 
-    if request.method == "POST":
-        form = StudentForm(
-            request.POST,
-            request.FILES,
-            instance=student
+            elif status == "inactive":
+                students = students.filter(is_active=False)
+
+        self.search_form = form
+
+        return students.order_by("full_name")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form"] = getattr(
+            self,
+            "search_form",
+            StudentSearchForm(self.request.GET or None)
         )
 
-        if form.is_valid():
-            form.save()
+        context["total_students"] = self.get_queryset().count()
 
-            messages.success(
-                request,
-                "Student updated successfully!"
-            )
-
-            return redirect(
-                "students:detail",
-                pk=student.pk
-            )
-
-    else:
-        form = StudentForm(instance=student)
-
-    context = {
-        "form": form,
-        "page_title": "Edit Student",
-        "student": student,
-    }
-
-    return render(
-        request,
-        "students/student_form.html",
-        context
-    )
+        return context
 
 
-def student_delete(request, pk):
-    student = get_object_or_404(Student, pk=pk)
+# 2. Student Detail View
+class StudentDetailView(DetailView):
+    model = Student
+    template_name = "students/student_detail.html"
+    context_object_name = "student"
 
-    # Count enrollments before deletion
-    enrollment_count = student.enrollments.count()
+    def get_queryset(self):
+        return Student.objects.select_related("department")
 
-    if request.method == "POST":
-        student.delete()
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["enrollments"] = (
+            self.object.enrollments
+            .select_related("course")
+            .order_by("course__title")
+        )
+
+        return context
+
+
+# 3. Student Create View
+class StudentCreateView(CreateView):
+    model = Student
+    form_class = StudentForm
+    template_name = "students/student_form.html"
+    success_url = reverse_lazy("students:list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Add Student"
+        return context
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Student created successfully!"
+        )
+
+        return super().form_valid(form)
+
+
+# 4. Student Update View
+class StudentUpdateView(UpdateView):
+    model = Student
+    form_class = StudentForm
+    template_name = "students/student_form.html"
+    context_object_name = "student"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Edit Student"
+        return context
+
+    def get_success_url(self):
+        return reverse(
+            "students:detail",
+            kwargs={"pk": self.object.pk}
+        )
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Student updated successfully!"
+        )
+
+        return super().form_valid(form)
+
+
+# 5. Student Delete View
+class StudentDeleteView(DeleteView):
+    model = Student
+    template_name = "students/student_confirm_delete.html"
+    context_object_name = "student"
+    success_url = reverse_lazy("students:list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["enrollment_count"] = (
+            self.object.enrollments.count()
+        )
+
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
 
         messages.success(
-            request,
+            self.request,
             "Student deleted successfully!"
         )
 
-        return redirect("students:list")
-
-    context = {
-        "student": student,
-        "enrollment_count": enrollment_count,
-    }
-
-    return render(
-        request,
-        "students/student_confirm_delete.html",
-        context
-    )
+        return response
