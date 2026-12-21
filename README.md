@@ -292,11 +292,11 @@ Screenshots of the application are available in `docs/screenshots/`.
 
 ### Dashboard
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](docs/screenshots/Dashboard.png)
 
 ### Departments
 
-![Departments](docs/screenshots/departments.png)
+![Departments](docs/screenshots/Departments.png)
 
 ### Students
 
