@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ page_title }}{% endblock title %}
@@ -13,84 +12,46 @@
 
     <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
 
-        <form method="POST" novalidate class="space-y-5">
-
+        <form method="POST" class="space-y-5">
             {% csrf_token %}
 
-            <!-- Department Name -->
-            <div>
-                <label for="name" class="mb-2 block font-medium text-gray-700">
-                    Department Name *
-                </label>
+            {% for field in form %}
+                <div>
 
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value="{{ values.name }}"
-                    maxlength="100"
-                    class="w-full rounded-lg border px-4 py-2
-                    {% if errors.name %}border-red-500{% else %}border-gray-300{% endif %}"
-                >
+                    <label for="{{ field.id_for_label }}"
+                           class="mb-2 block font-medium text-gray-700">
+                        {{ field.label }}
+                        {% if field.field.required %}*{% endif %}
+                    </label>
 
-                {% if errors.name %}
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ errors.name }}
-                    </p>
-                {% endif %}
-            </div>
+                    {{ field }}
 
-            <!-- Department Code -->
-            <div>
-                <label for="code" class="mb-2 block font-medium text-gray-700">
-                    Department Code *
-                </label>
+                    {% for error in field.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
 
-                <input
-                    type="text"
-                    id="code"
-                    name="code"
-                    value="{{ values.code }}"
-                    maxlength="20"
-                    class="w-full rounded-lg border px-4 py-2
-                    {% if errors.code %}border-red-500{% else %}border-gray-300{% endif %}"
-                >
+                </div>
+            {% endfor %}
 
-                {% if errors.code %}
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ errors.code }}
-                    </p>
-                {% endif %}
-            </div>
+            {% if form.non_field_errors %}
+                <div class="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-            <!-- Description -->
-            <div>
-                <label for="description" class="mb-2 block font-medium text-gray-700">
-                    Description
-                </label>
-
-                <textarea
-                    id="description"
-                    name="description"
-                    rows="4"
-                    class="w-full rounded-lg border border-gray-300 px-4 py-2"
-                >{{ values.description }}</textarea>
-            </div>
-
-            <!-- Buttons -->
             <div class="flex flex-wrap gap-3 border-t border-gray-200 pt-5">
 
-                <button
-                    type="submit"
-                    class="rounded-lg bg-blue-600 px-6 py-2 text-white hover:bg-blue-700"
-                >
+                <button type="submit"
+                        class="rounded-lg bg-blue-600 px-6 py-2 text-white hover:bg-blue-700">
                     Save Department
                 </button>
 
-                <a
-                    href="{% url 'departments:list' %}"
-                    class="rounded-lg border border-gray-300 px-6 py-2 text-gray-700 hover:bg-gray-100"
-                >
+                <a href="{% url 'departments:list' %}"
+                   class="rounded-lg border border-gray-300 px-6 py-2 text-gray-700 hover:bg-gray-100">
                     Cancel
                 </a>
 

@@ -62,6 +62,25 @@
                             {{ department.student_count }}
                         </p>
                     </div>
+                    <!-- Department Actions -->
+<div class="mt-5 flex flex-wrap gap-2 border-t border-gray-200 pt-4">
+
+    <a href="{% url 'departments:detail' department.pk %}"
+       class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+        View
+    </a>
+
+    <a href="{% url 'departments:update' department.pk %}"
+       class="rounded-lg bg-yellow-500 px-4 py-2 text-sm text-white hover:bg-yellow-600">
+        Edit
+    </a>
+
+    <a href="{% url 'departments:delete' department.pk %}"
+       class="rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700">
+        Delete
+    </a>
+
+</div>
 
                     <div>
                         <p class="text-sm text-gray-500">

@@ -1,10 +1,14 @@
-from django.shortcuts import render
+from django.shortcuts import (
+    render,
+    redirect,
+    get_object_or_404,
+)
+
 from django.db.models import Count
+from django.contrib import messages
+from django.db.models.deletion import ProtectedError
 
 from .models import Department
-
-from django.shortcuts import redirect
-from django.contrib import messages
 from .forms import DepartmentForm
 
 
@@ -14,54 +18,35 @@ def department_list(request):
         course_count=Count("courses", distinct=True),
     ).order_by("name")
 
-    context = {
-        "departments": departments,
-    }
+    return render(
+        request,
+        "departments/department_list.html",
+        {"departments": departments},
+    )
 
-    return render(request, "departments/department_list.html", context)
+
+def department_detail(request, pk):
+    department = get_object_or_404(
+        Department.objects.annotate(
+            student_count=Count("students", distinct=True),
+            course_count=Count("courses", distinct=True),
+        ),
+        pk=pk,
+    )
+
+    return render(
+        request,
+        "departments/department_detail.html",
+        {"department": department},
+    )
 
 
 def department_create(request):
-    values = {
-        "name": "",
-        "code": "",
-        "description": "",
-    }
-
-    errors = {}
-
     if request.method == "POST":
-        values = {
-            "name": request.POST.get("name", "").strip(),
-            "code": request.POST.get("code", "").strip(),
-            "description": request.POST.get("description", "").strip(),
-        }
+        form = DepartmentForm(request.POST)
 
-        name = values["name"]
-        code = values["code"]
-
-        # Required field validation
-        if not name:
-            errors["name"] = "Department name is required."
-        elif len(name) > 100:
-            errors["name"] = "Name cannot exceed 100 characters."
-        elif Department.objects.filter(name__iexact=name).exists():
-            errors["name"] = "This department name already exists."
-
-        if not code:
-            errors["code"] = "Department code is required."
-        elif len(code) > 20:
-            errors["code"] = "Code cannot exceed 20 characters."
-        elif Department.objects.filter(code__iexact=code).exists():
-            errors["code"] = "This department code already exists."
-
-        # Save only when there are no errors
-        if not errors:
-            Department.objects.create(
-                name=name,
-                code=code,
-                description=values["description"],
-            )
+        if form.is_valid():
+            form.save()
 
             messages.success(
                 request,
@@ -69,15 +54,89 @@ def department_create(request):
             )
 
             return redirect("departments:list")
-
-    context = {
-        "values": values,
-        "errors": errors,
-        "page_title": "Add Department",
-    }
+    else:
+        form = DepartmentForm()
 
     return render(
         request,
         "departments/department_form.html",
-        context
+        {
+            "form": form,
+            "page_title": "Add Department",
+        },
+    )
+
+
+def department_update(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+
+    if request.method == "POST":
+        form = DepartmentForm(
+            request.POST,
+            instance=department,
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Department updated successfully!"
+            )
+
+            return redirect(
+                "departments:detail",
+                pk=department.pk,
+            )
+    else:
+        form = DepartmentForm(instance=department)
+
+    return render(
+        request,
+        "departments/department_form.html",
+        {
+            "form": form,
+            "page_title": "Edit Department",
+            "department": department,
+        },
+    )
+
+
+def department_delete(request, pk):
+    department = get_object_or_404(
+        Department.objects.annotate(
+            student_count=Count("students", distinct=True),
+            course_count=Count("courses", distinct=True),
+        ),
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        try:
+            department.delete()
+
+            messages.success(
+                request,
+                "Department deleted successfully!"
+            )
+
+            return redirect("departments:list")
+
+        except ProtectedError:
+            messages.error(
+                request,
+                "This department cannot be deleted because students "
+                "are still assigned to it. Reassign or remove those "
+                "students first."
+            )
+
+            return redirect(
+                "departments:detail",
+                pk=department.pk,
+            )
+
+    return render(
+        request,
+        "departments/department_confirm_delete.html",
+        {"department": department},
     )
