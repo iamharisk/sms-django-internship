@@ -1,7 +1,13 @@
-
 @import "tailwindcss";
 
+/* Main project templates */
 @source "../../templates/**/*.html";
+
+/* Django app templates */
+@source "../../students/templates/**/*.html";
+@source "../../departments/templates/**/*.html";
+@source "../../courses/templates/**/*.html";
+@source "../../enrollments/templates/**/*.html";
 
 
 /* Custom primary button */
